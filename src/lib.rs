@@ -115,7 +115,9 @@ struct CoreVerifyResponse {
 struct CoreSession {
     #[serde(rename = "userId")]
     user_id: String,
-    #[serde(rename = "sessionHandle")]
+    /// The core sends `handle` (CDI 2.x and later, core 10.x); older cores sent
+    /// `sessionHandle`. Both are read.
+    #[serde(rename = "handle", alias = "sessionHandle")]
     session_handle: String,
 }
 
@@ -454,4 +456,36 @@ where
     };
 
     Ok(Some(claims))
+}
+
+#[cfg(test)]
+mod core_session_tests {
+    use super::*;
+
+    /// SuperTokens core 10.x answers `/recipe/session/verify` with `session.handle`.
+    #[test]
+    fn a_verify_answer_with_handle_is_read() {
+        let r: CoreVerifyResponse = serde_json::from_str(
+            r#"{"status":"OK","session":{"handle":"h","userId":"u","userDataInJWT":{}}}"#,
+        )
+        .expect("core 10 verify answer");
+        let s = r.session.expect("session");
+        assert_eq!(
+            (
+                r.status.as_str(),
+                s.user_id.as_str(),
+                s.session_handle.as_str()
+            ),
+            ("OK", "u", "h")
+        );
+    }
+
+    /// Older cores named it `sessionHandle`; still read.
+    #[test]
+    fn a_verify_answer_with_session_handle_is_read() {
+        let r: CoreVerifyResponse =
+            serde_json::from_str(r#"{"status":"OK","session":{"sessionHandle":"h","userId":"u"}}"#)
+                .expect("older verify answer");
+        assert_eq!(r.session.expect("session").session_handle, "h");
+    }
 }
