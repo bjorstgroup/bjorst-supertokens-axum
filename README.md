@@ -8,7 +8,7 @@ the SuperTokens core directly.
 
 ```toml
 [dependencies]
-bjorst-supertokens-axum = { git = "https://github.com/bjorstgroup/bjorst-supertokens-axum", tag = "v0.2.0" }
+bjorst-supertokens-axum = { git = "https://github.com/bjorstgroup/bjorst-supertokens-axum", tag = "v0.2.1" }
 ```
 
 ---
